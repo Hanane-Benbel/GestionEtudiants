@@ -1,0 +1,59 @@
+name: Terraform CI-CD
+
+on:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  terraform:
+    name: Execution Terraform
+
+    runs-on: ubuntu-latest
+
+    defaults:
+      run:
+        working-directory: terraform
+
+    steps:
+
+      # Recuperer le code depuis GitHub
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      # Installer Terraform sur le runner
+      - name: Setup Terraform
+        uses: hashicorp/setup-terraform@v3
+
+      # Verifier le format
+      - name: Terraform Format
+        run: terraform fmt -check
+
+      # Initialiser Terraform
+      - name: Terraform Init
+        run: terraform init -input=false
+
+      # Valider les fichiers
+      - name: Terraform Validate
+        run: terraform validate
+
+      # Planifier les changements
+      - name: Terraform Plan
+        run: terraform plan -input=false -out=tfplan
+
+      # Appliquer les changements
+      - name: Terraform Apply
+        run: terraform apply -input=false -auto-approve tfplan
+
+      # Recuperer les fichiers generes
+      - name: Upload Artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: fichiers-generes
+          path: |
+            terraform/application.txt
+            terraform/database.txt
+            terraform/configuration.txt
